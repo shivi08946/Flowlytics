@@ -1,3 +1,5 @@
 pandas
 openpyxl
 psycopg[binary]
+fastapi
+uvicorn[standard]

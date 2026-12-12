@@ -12,6 +12,11 @@ and each source row's Excel row number. It batches line inserts, validates
 counts before committing, and refuses to load into non-empty tables.
 The read-only replay script fetches and prints the earliest 10 invoice lines
 from PostgreSQL.
+The first live dashboard serves a read-only, bounded 100-line API and schedules
+those events in the browser according to their historical timestamp gaps. It
+orders ties by original spreadsheet row number, starts at 120× speed, and
+updates the feed, replay clock, and “this replay” totals only when events
+appear. Its controls support speed changes, pause, resume, and reset.
 
 The inspection measured **541,909 rows**, **8 columns**, **25,900 distinct
 invoice numbers**, and **3,836 distinct cancellation invoice numbers**. The
@@ -35,6 +40,17 @@ lines for invoice `536366` at `08:28:00`, followed by the first line for
 source row order. The script prints each row as it fetches it and opens a
 read-only transaction.
 
+The dashboard was run in a browser against the local database. After the first
+seven lines appeared, it showed **7 lines**, **1 distinct invoice**, and
+**£139.12** net value, with replay clock `2010-12-01 08:26:00`. Pausing held the
+count at 7 for 1.2 seconds. Resuming continued from that point and reached 9
+lines; the next two source rows share the same historical timestamp, so they
+were emitted together. The speed control was changed from 120× to 121× and
+restored. Reset cleared the feed, clock, and all totals back to zero. Starting
+again after reset showed exactly 7 lines, 1 invoice, and £139.12, confirming
+the prior replay was not double-counted. The API served the default 100-row
+request and rejected a request above its 1,000-row bound.
+
 See the [dataset profile](dataset-profile.md) for detailed findings, missing
 values, dataset source, and credit. The table definitions are in
 [`database/schema.sql`](../database/schema.sql), and dependencies are listed in
@@ -42,6 +58,9 @@ values, dataset source, and credit. The table definitions are in
 
 The replay command is
 `.venv/bin/python -m scripts.replay_transactions`.
+Launch the dashboard with
+`.venv/bin/python -m uvicorn scripts.dashboard:app --reload` and open
+`http://127.0.0.1:8000`.
 
 ## What I learned
 
@@ -53,6 +72,5 @@ their product, quantity, price, date, and country information is present.
 
 ## Next milestone
 
-Extend the first read-only replay into a timed simulator that can emit all
-stored invoice-line events at a controlled pace while retaining the same stable
-timestamp and source-row ordering.
+Add focused automated coverage for dashboard replay scheduling and metric
+updates, then extend replay beyond the initial 100-line window.
