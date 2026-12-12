@@ -12,3 +12,15 @@ print(f"Rows and columns: {transactions.shape}")
 print(f"\nColumn names:\n{transactions.columns.tolist()}")
 print(f"\nMissing values:\n{transactions.isna().sum()}")
 print(f"\nFirst five rows:\n{transactions.head()}")
+
+invoice_count = transactions["InvoiceNo"].nunique()
+print("Number of distinct invoices:", invoice_count)
+
+invoice_numbers = transactions["InvoiceNo"].astype("string")
+cancellations = invoice_numbers[invoice_numbers.str.startswith("C")]
+cancellation_invoice_count = cancellations.nunique()
+print("Distinct cancellation invoices:", cancellation_invoice_count)
+print(
+    "Distinct cancellation invoices as a percentage of all distinct invoice numbers:",
+    f"{cancellation_invoice_count / invoice_count * 100:.2f}%",
+)

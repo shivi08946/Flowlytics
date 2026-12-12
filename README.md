@@ -7,3 +7,8 @@ A real-time e-commerce analytics platform designed to process transaction data, 
 
 
 Local development setup started.
+
+## Project documentation
+
+- [Project report](docs/project-report.md)
+- [Dataset profile](docs/dataset-profile.md)
