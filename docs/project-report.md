@@ -10,6 +10,8 @@ openpyxl, and psycopg to load invoice headers before invoice lines, preserving
 text identifiers, missing values, signed values, repeated lines, timestamps,
 and each source row's Excel row number. It batches line inserts, validates
 counts before committing, and refuses to load into non-empty tables.
+The read-only replay script fetches and prints the earliest 10 invoice lines
+from PostgreSQL.
 
 The inspection measured **541,909 rows**, **8 columns**, **25,900 distinct
 invoice numbers**, and **3,836 distinct cancellation invoice numbers**. The
@@ -25,10 +27,21 @@ invoice and timestamp with each line. PostgreSQL also contains the source's
 **1,454 lines without a description**, **10,624 negative-quantity lines**, and
 **2 negative-price lines**.
 
+The replay was run against the loaded database. Its first seven events are the
+product lines for invoice `536365` at `2010-12-01 08:26:00`; it then prints two
+lines for invoice `536366` at `08:28:00`, followed by the first line for
+`536367` at `08:34:00`. The SQL orders by `invoice_timestamp`, then
+`spreadsheet_row_number`, and applies `LIMIT 10`, so tied timestamps retain
+source row order. The script prints each row as it fetches it and opens a
+read-only transaction.
+
 See the [dataset profile](dataset-profile.md) for detailed findings, missing
 values, dataset source, and credit. The table definitions are in
 [`database/schema.sql`](../database/schema.sql), and dependencies are listed in
 [`requirements.txt`](../requirements.txt).
+
+The replay command is
+`.venv/bin/python -m scripts.replay_transactions`.
 
 ## What I learned
 
@@ -40,6 +53,6 @@ their product, quantity, price, date, and country information is present.
 
 ## Next milestone
 
-Build a simulator that replays stored invoice lines in timestamp order, using
-the original spreadsheet row number as a stable tie-breaker when timestamps
-match. Then verify that a replay preserves the stored line order and values.
+Extend the first read-only replay into a timed simulator that can emit all
+stored invoice-line events at a controlled pace while retaining the same stable
+timestamp and source-row ordering.
