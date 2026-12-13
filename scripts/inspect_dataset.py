@@ -24,3 +24,7 @@ print(
     "Distinct cancellation invoices as a percentage of all distinct invoice numbers:",
     f"{cancellation_invoice_count / invoice_count * 100:.2f}%",
 )
+invoice_details = transactions.groupby("InvoiceNo")[["InvoiceDate", "CustomerID"]]
+value_counts = invoice_details.nunique(dropna=False)
+print("Invoices with conflicting details:")
+print((value_counts > 1).sum())

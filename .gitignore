@@ -224,3 +224,8 @@ __marimo__/
 
 data/raw/
 .DS_Store
+database/dumps/
+*.dump
+*.backup
+*.pgdump
+*.sql.gz
